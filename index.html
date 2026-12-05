@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Interactive Christmas Tree</title>
+    <meta name="description" content="An interactive 3D Christmas tree built with React Three Fiber." />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script>
+      // 双击 HTML 会以 file:// 打开，ES module 与 WASM 会被浏览器拦截，页面必然白屏。
+      // 这里给出明确指引，避免误以为项目坏了。
+      if (location.protocol === 'file:') {
+        document.getElementById('root').innerHTML =
+          '<div style="min-height:100vh;display:flex;align-items:center;justify-content:center;' +
+          'background:#06121c;color:#f5e6c8;font:16px/1.9 system-ui,sans-serif;padding:32px;text-align:center">' +
+          '<div><div style="font-size:44px;margin-bottom:16px">🎄</div>' +
+          '<div style="font-size:20px;margin-bottom:12px">请不要直接双击打开这个 HTML 文件</div>' +
+          '<div>这是一个 Vite + React 项目，必须通过本地服务器访问。</div>' +
+          '<div style="margin-top:16px">请回到项目文件夹，双击 <b>start.bat</b>，' +
+          '它会自动启动服务并打开浏览器。</div></div></div>'
+      }
+    </script>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

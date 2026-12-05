@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.npm-cache/
+.idea/
+.vscode/
+
+*.tsbuildinfo
+*.log
+*.local
+.env
+.env.*
+
+preview*.png
+*.mp4
+.DS_Store
+Thumbs.db
