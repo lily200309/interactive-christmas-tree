@@ -38,6 +38,8 @@ export default function App() {
   const letterTimer = useRef<number | null>(null)
   const pinching = useRef(false)
   const photoFromPinch = useRef(false)
+  // Shuffle bag: no photo repeats until all of them have been shown once.
+  const photoPool = useRef<number[]>([])
   // 前置摄像头通常给的是镜像画面；不同设备不一致，允许一键切换并记住选择
   const [mirrored, setMirrored] = useState(() => {
     const saved = window.localStorage.getItem('christmas-tree-mirrored')
@@ -73,23 +75,50 @@ export default function App() {
     setGesture(IDLE_GESTURE)
   }, [toggle, retry, status])
 
-  // 拇指+食指捏合：随机抓一张树上的照片；松开：放回去
+  // Draw a photo without repeats: every photo shows once per round,
+  // then the bag is reshuffled (the first of a new round avoids the last shown).
+  const lastPicked = useRef<number | null>(null)
+  const pickRandomPhoto = useCallback(() => {
+    if (photoPool.current.length === 0) {
+      const next = Array.from({ length: CONFIG.photos.count }, (_, i) => i)
+      // Fisher-Yates shuffle
+      for (let i = next.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1))
+        const tmp = next[i]
+        next[i] = next[j]
+        next[j] = tmp
+      }
+      const first = next.length - 1
+      if (next.length > 1 && next[first] === lastPicked.current) {
+        const swap = Math.floor(Math.random() * first)
+        const tmp = next[first]
+        next[first] = next[swap]
+        next[swap] = tmp
+      }
+      photoPool.current = next
+    }
+    const picked = photoPool.current.pop() as number
+    lastPicked.current = picked
+    return picked
+  }, [])
+
+  // Thumb + index pinch: grab a random photo on the tree; release: put it back
   useEffect(() => {
     const isPinching = gesture.pinching
     if (!introDone) {
-      // 开场期间只记录状态，不放照片，避免动画一结束就误触发
+      // Opening animation: remember state only, so it does not fire right at the end
       pinching.current = isPinching
       return
     }
     if (isPinching && !pinching.current) {
       photoFromPinch.current = true
-      setActivePhoto(Math.floor(Math.random() * CONFIG.photos.count))
+      setActivePhoto(pickRandomPhoto())
     } else if (!isPinching && pinching.current && photoFromPinch.current) {
       setActivePhoto(null)
       photoFromPinch.current = false
     }
     pinching.current = isPinching
-  }, [gesture.pinching, introDone])
+  }, [gesture.pinching, introDone, pickRandomPhoto])
 
   const openPhoto = useCallback((index: number) => {
     if (introDone) setActivePhoto(index)

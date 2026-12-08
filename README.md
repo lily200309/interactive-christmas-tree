@@ -55,6 +55,8 @@ Replace `public/photos/top.jpg` for the round topper image and `public/photos/1.
 | Click the tree body | Heart burst followed by a note |
 | Enable gesture control | Left hand controls tree spread and rotation; right-hand pinch grabs and releases a random photo |
 
+Pinch-drawn photos are picked from a shuffle bag: each round shows all photos exactly once before any of them can appear again, and the first photo of a new round never repeats the last one shown.
+
 Camera access starts only after an explicit button click and requires browser permission. For a non-local deployment, HTTPS is required. The small camera panel includes a mirror toggle because camera drivers may report mirrored frames differently.
 
 ## Intro animation
